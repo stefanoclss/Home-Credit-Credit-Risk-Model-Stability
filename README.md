@@ -2,7 +2,7 @@
 
 [![Autonomous Synthesis](https://img.shields.io/badge/Synthesized%20By-sovLoop%20(Stealth)-0A66C2?style=for-the-badge)](#how-this-pipeline-was-built)
 [![Foundation LLM](https://img.shields.io/badge/Model-qwen3.5%3A9b-111827?style=for-the-badge)](#how-this-pipeline-was-built)
-[![Validation](https://img.shields.io/badge/5--Fold%20OOF-STABILITY_GINI%200.58460-059669?style=for-the-badge)](#verified-validation-benchmark)
+[![Validation](https://img.shields.io/badge/5--Fold%20OOF-STABILITY_GINI%200.58645-059669?style=for-the-badge)](#verified-validation-benchmark)
 [![Security](https://img.shields.io/badge/Zero--Pickle-CWE--502%20Compliant-374151?style=for-the-badge)](#governance--production-guarantees)
 [![Kaggle Public Notebook](https://img.shields.io/badge/Kaggle%20Notebook-Public%20Kernel-20BEFF?style=for-the-badge)](https://www.kaggle.com/code/stefanoclss/home-credit-credit-risk-model-stability)
 [![Kaggle Challenge](https://img.shields.io/badge/Challenge-Benchmark-0284C7?style=for-the-badge)](https://www.kaggle.com/competitions/home-credit-credit-risk-model-stability)
@@ -37,8 +37,8 @@ Production data science teams need pipelines that are not only accurate, but **r
 | **Target Variable (`y`)** | `target` (`binary_classification`) |
 | **Evaluation KPI** | `STABILITY_GINI` (Higher is better) |
 | **Baseline 5-Fold OOF Score** | `0.50993` |
-| **Champion 5-Fold OOF Score** | **`0.58460`** (`+0.07467` verified lift vs. baseline) |
-| **Cross-Fold Stability (Std. Dev.)** | `±0.04796` across `5` strict folds |
+| **Champion 5-Fold OOF Score** | **`0.58645`** (`+0.07651` verified lift vs. baseline) |
+| **Cross-Fold Stability (Std. Dev.)** | `±0.04397` across `5` strict folds |
 | **Synthesis LLM** | `qwen3.5:9b` (via **sovLoop**) |
 
 ---
@@ -49,9 +49,10 @@ Every individual model inside the unrestricted ensemble is benchmarked independe
 
 | Model Family (`key`) | Standalone Val Score | Mean Fold Fit | Mean Fold Inference | Ensemble Weight | Deployment Role |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Multi-Seed Bagged GBDT** (`multiseed_bag`) | `0.58422 ± 0.04099` | `161349.1 ms` | `2549.18 ms` | `29.0%` | `Best Solo Accuracy` |
-| **CatBoost Symmetric** (`catboost`) | `0.57107 ± 0.04326` | `83697.1 ms` | `1714.12 ms` | `17.7%` | `Active Ensemble Member` |
-| **Optuna LightGBM** (`lgbm`) | `0.54803 ± 0.06638` | `33317.0 ms` | `1066.05 ms` | `53.3%` | `Fastest Low-Latency` |
+| **Multi-Seed Bagged GBDT** (`multiseed_bag`) | `0.58422 ± 0.04099` | `161349.1 ms` | `2646.23 ms` | `27.6%` | `Best Solo Accuracy` |
+| **CatBoost Symmetric** (`catboost`) | `0.57107 ± 0.04326` | `83697.1 ms` | `1740.08 ms` | `15.5%` | `Active Ensemble Member` |
+| **Optuna LightGBM** (`lgbm`) | `0.54803 ± 0.06638` | `33317.0 ms` | `1085.16 ms` | `50.4%` | `Active Ensemble Member` |
+| **Swap-Noise DAE + Supervised MLP** (`dae_mlp`) | `0.43070 ± 0.07442` | `53389.9 ms` | `633.69 ms` | `6.5%` | `Fastest Low-Latency` |
 
 ---
 
@@ -64,6 +65,7 @@ Every row below corresponds to a verified out-of-fold promotion recorded as an *
 | **Gen 0** | `scaffold` | Baseline initialization | `0.50993` | `baseline` | Deterministic 5-fold leak-free baseline anchor |
 | **Gen 1** | `pipeline/models.py` | `lgbm_optuna_tuned` | `0.57927` | `+0.06934` | [Reference Blueprint `home_credit_stability_gold`] Home Credit Credit Risk Model Stability — Relative-Date Stationary Star-Schema + STABILITY_GINI GBDT |
 | **Gen 2** | `pipeline/models.py` | `lgbm_optuna_tuned`, `catboost_tuned`, `multiseed_gbdt_bag` | `0.58460` | `+0.00533` | [Improve Reference `home_credit_stability_gold`] Combine LightGBM, CatBoost, and multi-seed bagged GBDT over stationary star-schema + OOF-encoded... |
+| **Gen 3** | `pipeline/models.py` | `lgbm_optuna_tuned`, `catboost_tuned`, `multiseed_gbdt_bag`, `dae_mlp_head` | `0.58645` | `+0.00184` | [Improve Reference `home_credit_stability_gold`] Add GPU Swap-Noise DAE+MLP alongside GBDT families to further stabilize weekly Gini across future weeks. |
 
 ---
 
@@ -75,9 +77,9 @@ flowchart LR
     SPLIT --> PRE["1. Preprocessing: median_impute, missing_indicators, oof_target_encoding"]
     PRE --> FEAT["2. Features: raw_passthrough"]
     FEAT --> OBJ["3. Objective: standard_task_loss"]
-    OBJ --> M0["4. Ensemble: Multi-Seed Bagged GBDT (29%) + CatBoost Symmetric (18%) + Optuna LightGBM (53%)"]
+    OBJ --> M0["4. Ensemble: Multi-Seed Bagged GBDT (28%) + CatBoost Symmetric (16%) + Optuna LightGBM (50%) + Swap-Noise DAE + Supervised MLP (7%)"]
     M0 --> POST["5. Post-Processing: clip_training_bounds"]
-    POST --> OUT["5-Fold OOF & Holdout (STABILITY_GINI = 0.58460)"]
+    POST --> OUT["5-Fold OOF & Holdout (STABILITY_GINI = 0.58645)"]
 ```
 
 | Deliverable | Role in Production Workflow |
