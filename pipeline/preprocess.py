@@ -1,7 +1,7 @@
 """Stage 1 · Fold-Safe Data Hygiene & Preprocessing (`pipeline/preprocess.py`).
 
 Synthesized by sovLoop (Model: qwen3.5:9b)
-Active Operations: mean_impute
+Active Operations: median_impute, missing_indicators, oof_target_encoding
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-ACTIVE_PREPROCESS_OPS: tuple[str, ...] = ('mean_impute',)
+ACTIVE_PREPROCESS_OPS: tuple[str, ...] = ('median_impute', 'missing_indicators', 'oof_target_encoding')
 SCHEMA_CATEGORICAL_SAMPLE: list[str] = ['st0_previouscontdistrict_112M', 'st0_lastapprcommoditytypec_5251766M', 'st0_lastrejectcommodtypec_5251769M', 'st0_lastcancelreason_561M', 'st0_lastapprcommoditycat_1041M', 'st0_lastrejectcommoditycat_161M', 'st0_lastrejectreason_759M', 'scb_riskassesment_302T', 'st0_lastst_736L', 'st0_lastrejectreasonclient_4145040M', 'scb_maritalst_385M', 'scb_maritalst_893M']
 SCHEMA_NUMERIC_SAMPLE: list[str] = ['case_id', 'WEEK_NUM', 'st0_annuity_780A', 'st0_annuitynextmonth_57A', 'st0_clientscnt_887L', 'st0_credamount_770A', 'st0_currdebt_22A', 'st0_currdebtcredtyperange_828A', 'st0_disbursedcredamount_1113A', 'st0_downpmt_116A', 'st0_numinstls_657L', 'st0_totaldebt_9A']
 
